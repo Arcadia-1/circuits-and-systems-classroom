@@ -186,10 +186,9 @@ module, preserve those customizations and do not restore its theme switch. The h
 ## Deploy
 
 `.github/workflows/deploy-web.yml` installs, checks and builds the site for every pull request that touches `web/`. On `main` it
-deploys `dist/` to the existing Cloudflare Pages project `ams-class`, ensures
-`circuits-and-systems.tokenzhang.com` is attached, and preserves the legacy host redirects. The analytics Worker route is
-declared in `worker/wrangler.jsonc` and deployed separately with `pnpm deploy:analytics`. The retired `adctoolbox.tokenzhang.com`
-host redirects all paths (including `/doc/*`) to the matching path on `circuits-and-systems.tokenzhang.com`.
+deploys `dist/` to the existing Cloudflare Pages project `ams-class` and ensures
+`circuits-and-systems.tokenzhang.com` is attached. The analytics Worker route is
+declared in `worker/wrangler.jsonc` and deployed separately with `pnpm deploy:analytics`.
 
 The site deploys only after both numerical verification and the browser regressions succeed.
 

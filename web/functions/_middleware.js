@@ -1,5 +1,3 @@
-const OLD_HOST = 'adctoolbox.tokenzhang.com';
-const NEW_ORIGIN = 'https://circuits-and-systems.tokenzhang.com';
 const RETIRED_PATHS = new Set([
   '/amplifiers/two-pole-step-response',
   '/amplifiers/two-pole-step-response/',
@@ -9,7 +7,7 @@ export async function onRequest(context) {
   const url = new URL(context.request.url);
 
   if (url.pathname === '/adc/pipeline-introduction' || url.pathname === '/adc/pipeline-introduction/') {
-    const destination = new URL('/adc/pipeline-adc/' + url.search, url.hostname === OLD_HOST ? NEW_ORIGIN : url.origin);
+    const destination = new URL('/adc/pipeline-adc/' + url.search, url.origin);
     return Response.redirect(destination, 301);
   }
 
@@ -22,11 +20,6 @@ export async function onRequest(context) {
         'x-robots-tag': 'noindex',
       },
     });
-  }
-
-  if (url.hostname === OLD_HOST) {
-    const destination = new URL(url.pathname + url.search, NEW_ORIGIN);
-    return Response.redirect(destination, 301);
   }
 
   return context.next();
