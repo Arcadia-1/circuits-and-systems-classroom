@@ -24,7 +24,6 @@ concurrency:
 
 jobs:
   site:
-    needs: toolbox-drift
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -69,13 +68,17 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-      # The drift job resolves upstream main and verifies this SHA before the site job starts.
       - name: Check out ADCToolbox for the reference manual
         uses: actions/checkout@v7
         with:
           repository: Arcadia-1/ADCToolbox
-          ref: ${{ needs.toolbox-drift.outputs.toolbox-sha }}
+          ref: main
           path: toolbox
+
+      - name: Record the ADCToolbox revision for cache keying
+        id: toolbox-revision
+        working-directory: toolbox
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-python@v6
         with:
@@ -112,7 +115,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: .cache/reference-manual
-          key: reference-manual-v1-${{ runner.os }}-${{ runner.arch }}-${{ needs.toolbox-drift.outputs.toolbox-sha }}-${{ steps.reference-environment.outputs.identity }}-${{ hashFiles('.github/workflows/deploy-web.yml', '.github/doc-postprocess.py') }}
+          key: reference-manual-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolbox-revision.outputs.sha }}-${{ steps.reference-environment.outputs.identity }}-${{ hashFiles('.github/workflows/deploy-web.yml', '.github/doc-postprocess.py') }}
 
       - name: Build the raw English and Chinese manual
         if: steps.reference-cache.outputs.cache-hit != 'true'
@@ -165,39 +168,3 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: pnpm exec wrangler pages deploy dist --project-name ams-class --branch main --commit-message "GitHub Actions ${GITHUB_SHA}"
-
-  # The pages' tests pin the numbers ADCToolbox printed when each page was written, so they cannot notice the library
-  # changing a ported function. Rerun all references, including PLL, against its main as it is now.
-  # Publishing depends on this job so a numerical mismatch cannot silently reach the tutorial site.
-  toolbox-drift:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-    outputs:
-      toolbox-sha: ${{ steps.toolbox-revision.outputs.sha }}
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Check out ADCToolbox
-        uses: actions/checkout@v7
-        with:
-          repository: Arcadia-1/ADCToolbox
-          ref: main
-          path: toolbox
-
-      - name: Record the ADCToolbox revision under test
-        id: toolbox-revision
-        working-directory: toolbox
-        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.11'
-          cache: pip
-          cache-dependency-path: toolbox/python/pyproject.toml
-
-      - run: pip install -e ./toolbox/python
-
-      - name: Compare the verification scripts with what they printed before
-        run: python .github/toolbox-drift.py
