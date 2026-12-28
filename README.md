@@ -6,8 +6,8 @@ An interactive classroom and knowledge base for analog and mixed-signal circuits
 
 The `web/` folder holds **Circuits & Systems Classroom**, published at
 <https://circuits-and-systems.tokenzhang.com>. It combines selected interactive lessons on data converters and PLLs with
-an external Bode-plot tool. The [ADCToolbox](https://github.com/Arcadia-1/ADCToolbox) reference manual remains at
-<https://adctoolbox.tokenzhang.com/doc/>. See [`web/README.md`](web/README.md) for development and deployment.
+an external Bode-plot tool, and hosts the [ADCToolbox](https://github.com/Arcadia-1/ADCToolbox) reference manual at
+<https://circuits-and-systems.tokenzhang.com/doc/>. See [`web/README.md`](web/README.md) for development and deployment.
 
 ## Contents
 

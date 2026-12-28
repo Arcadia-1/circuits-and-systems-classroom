@@ -2,8 +2,8 @@
 
 Interactive lessons on data converters, PLLs, clocking and circuit analysis, served at
 <https://circuits-and-systems.tokenzhang.com>. ADC pages run ports of
-[ADCToolbox](https://github.com/Arcadia-1/ADCToolbox) models in the browser. The library's reference manual remains at
-<https://adctoolbox.tokenzhang.com/doc/>.
+[ADCToolbox](https://github.com/Arcadia-1/ADCToolbox) models in the browser, and the library's reference manual is
+served under <https://circuits-and-systems.tokenzhang.com/doc/>.
 
 The site is static [Astro](https://astro.build) with [Svelte 5](https://svelte.dev) islands in strict TypeScript.
 
@@ -187,9 +187,9 @@ module, preserve those customizations and do not restore its theme switch. The h
 
 `.github/workflows/deploy-web.yml` installs, checks and builds the site for every pull request that touches `web/`. On `main` it
 deploys `dist/` to the existing Cloudflare Pages project `ams-class`, ensures
-`circuits-and-systems.tokenzhang.com` is attached, and preserves the host-aware redirects. The analytics Worker route for
-both domains is declared in `worker/wrangler.jsonc` and deployed separately with `pnpm deploy:analytics`. The old host keeps
-the ADCToolbox manual; its home page and tutorial paths redirect to the matching path on the new host.
+`circuits-and-systems.tokenzhang.com` is attached, and preserves the legacy host redirects. The analytics Worker route is
+declared in `worker/wrangler.jsonc` and deployed separately with `pnpm deploy:analytics`. The retired `adctoolbox.tokenzhang.com`
+host redirects all paths (including `/doc/*`) to the matching path on `circuits-and-systems.tokenzhang.com`.
 
 The site deploys only after both numerical verification and the browser regressions succeed.
 
