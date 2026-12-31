@@ -2,8 +2,7 @@
 
 Interactive lessons on data converters, PLLs, clocking and circuit analysis, served at
 <https://circuits-and-systems.tokenzhang.com>. ADC pages run ports of
-[ADCToolbox](https://github.com/Arcadia-1/ADCToolbox) models in the browser, and the library's reference manual is
-served under <https://circuits-and-systems.tokenzhang.com/doc/>.
+[ADCToolbox](https://github.com/Arcadia-1/ADCToolbox) models in the browser.
 
 The site is static [Astro](https://astro.build) with [Svelte 5](https://svelte.dev) islands in strict TypeScript.
 
@@ -192,11 +191,6 @@ declared in `worker/wrangler.jsonc` and deployed separately with `pnpm deploy:an
 
 The site deploys only after both numerical verification and the browser regressions succeed.
 
-The numerical drift job resolves ADCToolbox's upstream revision once; the manual checkout uses that exact SHA. The raw
-English and Chinese Sphinx outputs are cached by that SHA, Python and installed dependency versions, and build/postprocess
-configuration. Dependency resolution still runs before lookup so newly selected tooling invalidates the cache. Each run
-copies the raw cache into `dist/doc` and applies the current site postprocessing there, leaving the cached manual untouched.
-
 ## Browser regression and replay
 
 From `web/`, run `pnpm browser:check` to build and test an isolated production preview on port 4333. Playwright owns that
@@ -218,7 +212,7 @@ comparisons and display transformations.
 
 Use **Circuits & Systems Classroom** as the site brand. The public catalog is intentionally small: seven reviewed ADC
 lessons, two PLL lessons, one amplifier lesson, three SerDes lessons and the selected Bode-plot tool. Other experiments remain available by direct URL with `noindex`
-until they reach the same standard. The ADCToolbox manual remains the reference for the Python API and longer examples.
+until they reach the same standard. The [ADCToolbox](https://github.com/Arcadia-1/ADCToolbox) repository remains the reference for the Python API and longer examples.
 
 Each entry has its own schematic preview so readers can recognize the experiment at a glance; model provenance and example
 names belong inside the lesson notes. Keep the two-column editorial layout on wide screens and one column on phones.

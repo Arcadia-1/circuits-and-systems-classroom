@@ -7,14 +7,12 @@ on:
       - "web/**"
       - ".github/workflows/deploy-web.yml"
       - ".github/configure-pages-domain.py"
-      - ".github/doc-postprocess.py"
       - ".github/toolbox-drift.py"
   pull_request:
     paths:
       - "web/**"
       - ".github/workflows/deploy-web.yml"
       - ".github/configure-pages-domain.py"
-      - ".github/doc-postprocess.py"
       - ".github/toolbox-drift.py"
   workflow_dispatch:
 
@@ -67,87 +65,6 @@ jobs:
             web/test-results/
           if-no-files-found: ignore
           retention-days: 14
-
-      - name: Check out ADCToolbox for the reference manual
-        uses: actions/checkout@v7
-        with:
-          repository: Arcadia-1/ADCToolbox
-          ref: main
-          path: toolbox
-
-      - name: Record the ADCToolbox revision for cache keying
-        id: toolbox-revision
-        working-directory: toolbox
-        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.11'
-          cache: pip
-          cache-dependency-path: toolbox/python/pyproject.toml
-
-      - name: Install reference manual tooling
-        working-directory: .
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install -e './toolbox/python[docs]'
-
-      # Resolve packages before the cache lookup: upstream version ranges can select newer tooling without a source edit.
-      - name: Fingerprint the reference build environment
-        id: reference-environment
-        working-directory: .
-        run: |
-          python - <<'PY'
-          import hashlib
-          import importlib.metadata
-          import os
-          import platform
-
-          packages = sorted(f"{dist.metadata['Name'].lower()}=={dist.version}" for dist in importlib.metadata.distributions())
-          digest = hashlib.sha256("\n".join(packages).encode()).hexdigest()
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              print(f"identity=py{platform.python_version()}-{digest}", file=output)
-          PY
-
-      # Cache only raw Sphinx output. Exact keys prevent stale-source or cross-toolchain fallback restores.
-      - name: Restore the raw English and Chinese manual
-        id: reference-cache
-        uses: actions/cache/restore@v4
-        with:
-          path: .cache/reference-manual
-          key: reference-manual-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolbox-revision.outputs.sha }}-${{ steps.reference-environment.outputs.identity }}-${{ hashFiles('.github/workflows/deploy-web.yml', '.github/doc-postprocess.py') }}
-
-      - name: Build the raw English and Chinese manual
-        if: steps.reference-cache.outputs.cache-hit != 'true'
-        working-directory: .
-        run: |
-          python -m sphinx -b html toolbox/python/docs/source .cache/reference-manual
-          python -m sphinx -b html -D language=zh_CN toolbox/python/docs/source .cache/reference-manual/zh_CN
-          touch .cache/reference-manual/.nojekyll
-
-      - name: Validate the raw manual tree
-        working-directory: .
-        run: |
-          test -f .cache/reference-manual/index.html
-          test -f .cache/reference-manual/zh_CN/index.html
-
-      - name: Cache the raw manual before site postprocessing
-        if: steps.reference-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: .cache/reference-manual
-          key: ${{ steps.reference-cache.outputs.cache-primary-key }}
-
-      - name: Copy the raw manual into the site
-        working-directory: .
-        run: |
-          mkdir -p web/dist/doc
-          cp -a .cache/reference-manual/. web/dist/doc/
-
-      # The manual used to be the whole of this domain, so every link into it still has to land.
-      - name: Fold the manual into the site
-        working-directory: .
-        run: python3 .github/doc-postprocess.py web/dist
 
       - name: Build hostname migration middleware
         run: |
