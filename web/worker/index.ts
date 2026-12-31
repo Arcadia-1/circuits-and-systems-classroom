@@ -1,9 +1,7 @@
 /**
  * Analytics Worker, routed on <host>/api/* for both host names of the site; the pages themselves stay on Cloudflare
- * Pages. It only mounts the copyable analytics module in ../analytics (routes and Durable Object).
- *
- * The reference manual has an /api/ section of its own, so anything under /api/ that the module does not claim is
- * passed on to Pages, where the redirects generated at build time send it to its new home under /doc/.
+ * Pages. It only mounts the copyable analytics module in ../analytics (routes and Durable Object) and passes any
+ * unclaimed /api/* request through to Pages.
  */
 import { Hono } from 'hono';
 import { registerAnalyticsRoutes } from '../analytics/routes';
