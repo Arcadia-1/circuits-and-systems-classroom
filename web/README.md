@@ -234,7 +234,7 @@ For reproducible reference results, install the verified library revision from t
 python -m pip install -r web/python/requirements.txt
 ```
 
-The pin includes the time-interleaved ADC offset-spur correction, which is not in the PyPI 0.9.1 release.
+The pin tracks the published `adctoolbox==0.9.4` PyPI release.
 Then verify every example:
 
 ```sh

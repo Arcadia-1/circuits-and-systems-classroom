@@ -102,18 +102,39 @@ export function capture(kind: Kind, strength: number, fin = TONE.fin): Float64Ar
 export const spectrumOf = (x: Float64Array): Spectrum => analyzeSpectrum(x.map((v) => v * 2), 1);
 
 /**
- * The SNR analyze_spectrum reports with nf_method 3: the noise is everything in band except the tone and its
- * harmonics, so an impairment that distorts rather than adds noise leaves it where it was.
+ * The SNR analyze_spectrum reports with nf_method 3 (ADCToolbox 0.9.4 / PR #127): sum the in-band bins outside DC,
+ * the fundamental lobe and the harmonic lobes, and fill the harmonic lobes at the mean level of those remaining bins
+ * (capped at total noise plus distortion outside DC and the fundamental lobe).
  */
 export function snrFrom(s: Spectrum): number {
-  const skip = new Set([s.signal, ...s.harmonics]);
-  let signal = 0, noise = 0;
-  for (let k = 0; k < s.inband; k++) {
-    const p = 10 ** (s.dbfs[k] / 10);
-    if (k === s.signal) signal += p;
-    else if (!skip.has(k)) noise += p;
+  const dcMaskEnd = Math.min(Math.max(s.sideBin, 1), s.inband);
+  const sigLo = Math.max(s.signal - s.sideBin, 0);
+  const sigHi = Math.min(s.signal + s.sideBin, s.inband - 1);
+  const harmonic = new Set<number>();
+  for (const h of s.harmonics) {
+    if (h <= s.sideBin) continue;
+    const lo = Math.max(h - s.sideBin, 0), hi = Math.min(h + s.sideBin, s.inband - 1);
+    for (let k = lo; k <= hi; k++) {
+      if (k >= dcMaskEnd && (k < sigLo || k > sigHi)) harmonic.add(k);
+    }
   }
-  return 10 * Math.log10(signal / noise);
+  let signal = 0, excludeDirect = 0, nRemaining = 0, noiseAndDistortion = 0;
+  for (let k = 0; k < s.inband; k++) {
+    const p = Math.max(10 ** (s.dbfs[k] / 10) - 1e-20, 0);
+    if (k >= sigLo && k <= sigHi) {
+      signal += p;
+    } else if (k >= dcMaskEnd) {
+      noiseAndDistortion += p;
+      if (!harmonic.has(k)) {
+        excludeDirect += p;
+        nRemaining++;
+      }
+    }
+  }
+  const noise = nRemaining > 0
+    ? Math.min(excludeDirect + (excludeDirect / nRemaining) * harmonic.size, noiseAndDistortion)
+    : Number.NaN;
+  return 10 * Math.log10(signal / Math.max(noise, 1e-30));
 }
 
 /**
