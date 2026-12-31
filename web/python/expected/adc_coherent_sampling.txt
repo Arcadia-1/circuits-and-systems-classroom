@@ -8,7 +8,7 @@ side bins counted as signal: rectangular 0, hann 1, blackmanharris 3, flattop 4
   0.50  | -0.568    0.00 |  2.511   13.98 |  9.292   53.99 |  9.740   54.92
 
 record length, coherent, rectangular window: the floor per bin drops but the total does not
-     256 points,    39 cycles: ENOB 11.818  SFDR   83.35  noise floor   -74.01 dBFS
-    1024 points,   153 cycles: ENOB 11.873  SFDR   88.46  noise floor   -74.27 dBFS
-    4096 points,   613 cycles: ENOB 11.837  SFDR   93.34  noise floor   -74.03 dBFS
+     256 points,    39 cycles: ENOB 11.818  SFDR   83.35  noise floor   -73.90 dBFS
+    1024 points,   153 cycles: ENOB 11.873  SFDR   88.46  noise floor   -74.23 dBFS
+    4096 points,   613 cycles: ENOB 11.837  SFDR   93.34  noise floor   -74.02 dBFS
    16384 points,  2453 cycles: ENOB 11.840  SFDR   96.88  noise floor   -74.04 dBFS
